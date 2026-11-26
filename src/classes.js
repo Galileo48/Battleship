@@ -1,8 +1,13 @@
+
+
+function somet(a, b) {
+    return a + b
+}
+
 class Ship {
     constructor(length) {
-        this.size = length,
-        this.hitTaken = 0,
-        this.sunkState = false
+        this.size = length;
+        this.hitTaken = 0;
     }
     
     hit() {
@@ -10,11 +15,10 @@ class Ship {
     }
 
     isSunk() {
-        if (this.hitTaken === this.size) {
-            this.sunkState = true;
-        }
+        if (this.hitTaken >= this.size) {
+            return true;
+        } else {false}
     }
-
 }
 
 class Gameboard {
@@ -31,54 +35,61 @@ class Gameboard {
                 i: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                 j: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                 };
+            this.fleet = [];
             
-
         }
 
-        placeShip(size, arr = []) { //takes an array of coordinates
+        placeShip(size, arr = []) { 
+            if (arr.length != size) {throw Error("Size and number of coordinates don't match")}
+            //ALSO check if the positions are valid
             let newShip = new Ship(size)
+            this.fleet.push(newShip)
             arr.forEach((pos) => {
-            let coordinate = this.board[pos[0]][pos[1]]
-            coordinate.push(newShip)
+                //check if they don't overlap
+           this.board[pos[0]][pos[1]] = newShip
+            
             })
         }
 
         receiveAttack(coord) {
-            let impact = this.board[coord[0][coord[1]]]
+            let impact = this.board[coord[0]][coord[1]];
+            
             if (impact === 0) {return "miss"}
             else {
                 impact.hit();
-                impact = 1;
+                impact.isSunk();
+                this.board[coord[0]][coord[1]] = 1;    
             }
+        }
+
+        fleetIsDefeated() {
+            let losses = 0;
+            let status = false; 
+            this.fleet.forEach((ship) => {
+                if (ship.isSunk()) {
+                    losses++ 
+                }
+                if (losses === this.fleet.length) {
+                    status = true
+                }
+            })
+            return status;
         }
 }
 
-//we need to make the ship of the right size 
-//and than push it inside fleet
-//than we update the board, in each square
-//occupied by the boat we push the boat-obj
-//we we attempt to hit given coordinate
-//if the boat is present we simply need to a[n].hit()
-//replace the coordinate with 1
-//and check if isSunken(),
+class Player {
+    constructor() {
+        this.playerBoard = new Gameboard()
+    }
+}
 
-let bigShip = new Ship(4);
-console.log(bigShip.hitTaken)
-bigShip.hit()
-console.log(bigShip.hitTaken)
+let newGameboard = new Gameboard()
+//newGameboard.placeShip(1, [["a", 3]])
+newGameboard.receiveAttack(["b", 1])
+//console.log(newGameboard.board.a[3])
 
-/*
-const board = {
-  a: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-  b: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-  c: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-  d: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-  e: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-  f: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-  g: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-  h: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-  i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-  j: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-};
+    let newBoard = new Gameboard();
+    newBoard.placeShip(1, [["b", 4]]);
+    newBoard.receiveAttack(["b", 4]);
 
-*/
+export {Player, Ship, Gameboard}
