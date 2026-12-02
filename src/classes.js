@@ -1,9 +1,4 @@
 
-
-function somet(a, b) {
-    return a + b
-}
-
 class Ship {
     constructor(length) {
         this.size = length;
@@ -41,7 +36,7 @@ class Gameboard {
 
         placeShip(size, arr = []) { 
             if (arr.length != size) {throw Error("Size and number of coordinates don't match")}
-            //ALSO check if the positions are valid
+            
             let newShip = new Ship(size)
             this.fleet.push(newShip)
             arr.forEach((pos) => {
@@ -54,11 +49,15 @@ class Gameboard {
         receiveAttack(coord) {
             let impact = this.board[coord[0]][coord[1]];
             
-            if (impact === 0) {return "miss"}
+            if ((impact === 1 || impact === 2)) {
+                return
+            } 
+            else if (impact === 0 ) {
+                this.board[coord[0]][coord[1]] = 1;}
             else {
                 impact.hit();
                 impact.isSunk();
-                this.board[coord[0]][coord[1]] = 1;    
+                this.board[coord[0]][coord[1]] = 2;  
             }
         }
 
@@ -79,17 +78,11 @@ class Gameboard {
 
 class Player {
     constructor() {
-        this.playerBoard = new Gameboard()
+        this.pBoard = new Gameboard();
+        this.turn = true;
     }
 }
 
-let newGameboard = new Gameboard()
-//newGameboard.placeShip(1, [["a", 3]])
-newGameboard.receiveAttack(["b", 1])
-//console.log(newGameboard.board.a[3])
 
-    let newBoard = new Gameboard();
-    newBoard.placeShip(1, [["b", 4]]);
-    newBoard.receiveAttack(["b", 4]);
 
 export {Player, Ship, Gameboard}
