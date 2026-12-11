@@ -28,7 +28,7 @@ test("test if Gameboard places ships correctly", () => {
     expect(newBoard2.board.b[4]).not.toEqual({size: 1, hitTaken: 0})
 })
 
-test("Test if receiveAttack works", () => {
+test("Test if receiveAttack works", () => { //need to be reworked
      let newBoard = new Gameboard();
     newBoard.placeShip(3, [["b", 4], ["c", 4], ["d", 4]]);
     newBoard.receiveAttack(["b", 4]);

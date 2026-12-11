@@ -1,5 +1,5 @@
 import {Player} from "./classes.js"
-import { makeBoard, board1, board2 } from "./DOM.js"
+
 
 let player = new Player();
 let computer = new Player();
@@ -46,16 +46,14 @@ function computerChoice() { //test this 1
     return coordinate;
 }
 
-function computerAttack(target, enemy) { //test this 2
+function computerAttack() { //test this 2
     let attack = computerChoice()
     let attackArea = player.pBoard.board[attack[0]][attack[1]];
     if (attackArea != 1 && attackArea != 2) { //if the area is not already hit
         player.pBoard.receiveAttack(attack);
-        makeBoard(target, enemy);
-        checkVictoryState(enemy);
         player.turn = true;
     } else {
-        computerAttack(target, enemy);
+        computerAttack();
     }
 }
 
@@ -63,26 +61,36 @@ function playerAttack(targetArea) {
      
     let area = targetArea;
     let attackArea = computer.pBoard.board[area[0]][area[1]]
-    if (attackArea == 1 || attackArea == 2) { //this is wrong, game logic in DOM
-        return
+    if (attackArea == 1 || attackArea == 2) {
+        return false
     } else {
         computer.pBoard.receiveAttack(area);
         player.turn = false;
-        checkVictoryState(computer);
-        makeBoard(board2, computer);
-        setTimeout(() => computerAttack(board1, player), 800);
+        return true
     }
 
 }
 
-function checkVictoryState(opponent) { //test this
-    if (opponent.pBoard.fleetIsDefeated()) {
-        alert("Match is over");
-        startGame();
-        makeBoard(board1, player)
-        makeBoard(board2, computer)
 
-    } else {return}
+function generateShipPos(arr, size) {
+       let shipPos = [arr];
+       let prev = arr[1]
+        for (let i = size - 1; i > 0; i--) {
+            //branch 1, we keep the same letter and change the num
+            if (!(arr[1] + size > 10)) {
+                prev += 1
+                shipPos.push([arr[0], prev])      
+            } else {
+                prev -= 1
+                shipPos.push([arr[0], prev]) }
+            //branch 2, we change letters
+            //["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]
+            //just merge the 2 function
+            //and use coord1 roll, much easier
+        }
+
+        return shipPos
+    
 }
 
-export {startGame, player, computer, playerAttack }
+export {startGame, player, computer, playerAttack, computerAttack, generateShipPos }

@@ -1,4 +1,4 @@
-import { player, playerAttack } from "./gameLogic.js";
+import { player, playerAttack, computer, computerAttack, startGame } from "./gameLogic.js";
 
 let board1 = document.querySelector("#p1")
 let board2 = document.querySelector("#p2")
@@ -27,10 +27,30 @@ function makeBoard(board, ply) {
     }
 }}
 
+function restoreGame() {
+        startGame()
+        makeBoard(board1, player);
+        makeBoard(board2, computer);
+}
+
+function checkVictory(opponent) {
+    if (opponent.pBoard.fleetIsDefeated()) {
+        alert("Match is over");
+        restoreGame()
+    }
+}
+
 
 board2.addEventListener("click", (e) => {
     if (e.target.classList.contains("square") && player.turn == true) {
-        playerAttack(JSON.parse(e.target.dataset.id))
+        if (playerAttack(JSON.parse(e.target.dataset.id))) {
+            makeBoard(board2, computer);
+            checkVictory(computer);
+            computerAttack()
+            makeBoard(board1, player);
+            checkVictory(player);
+        }
+        
     }
 })
 
